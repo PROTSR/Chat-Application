@@ -10,19 +10,24 @@ const path = require('path')
 const {clerkMiddleware } = require("@clerk/express")
 const cors = require('cors');
 const clerkWebhook = require('./webhook/clerkWebhook')
+const authRoutes = require('./routes/authRoutes')
+const messageRoutes = require('./routes/messageRoutes')
+const {io,app,server}=require("./config/socket")
 
 
-const app = express()
 
 app.use('/webhook/clerk',express.raw({type:"application/json"}),clerkWebhook)
 
 app.use(express.json())
-app.use(cors({origin:process.env.FRONTEND_URL, credentials:true}))
+app.use(cors({origin: process.env.NODE_ENV === 'production'? process.env.FRONTEND_URL:'http://localhost:5173', credentials:true}))
 app.use(clerkMiddleware())
 
 app.get("/health", (req, res) => {
   res.status(200).json({ ok: true });
 });
+app.use('/auth',authRoutes)
+app.use('/messages',messageRoutes)
+
 
 const publicDir = path.join(process.cwd(),'public')
 if(fs.existsSync(publicDir)){
@@ -32,8 +37,8 @@ if(fs.existsSync(publicDir)){
     })
 }
 
-app.listen(5000,()=>{
-    connectDB()
+server.listen(5000,async()=>{
+   await connectDB()
     console.log("server running")
 
     if(process.env.NODE_ENV === 'production') job.start()
