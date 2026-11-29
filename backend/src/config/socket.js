@@ -23,7 +23,7 @@ io.on("connection",(socket)=>{
 
     socket.on("disconnect",()=>{
         if(userId) delete onlineSocketUsers[userId]
-        io.emit('getOnlineUsers',Objects.keys(onlineSocketUsers))
+        io.emit('getOnlineUsers',Object.keys(onlineSocketUsers))
     })
 })
 
