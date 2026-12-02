@@ -61,6 +61,11 @@ router.post("/", async (req, res) => {
         res.status(200).json({ received: true });
     } catch (error) {
         console.error("Error in Clerk webhook:", error);
+        console.error("========== WEBHOOK ERROR ==========");
+        console.error("Error name:", error.name);
+        console.error("Error message:", error.message);
+        console.error("Error stack:", error.stack);
+        console.error("===================================");
         res.status(400).json({ message: "Webhook verification failed" });
     }
 });

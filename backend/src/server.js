@@ -37,10 +37,30 @@ if(fs.existsSync(publicDir)){
     })
 }
 
-server.listen(5000,async()=>{
-   await connectDB()
-    console.log("server running")
+// connectDB()
+// server.listen(5000,()=>{
+//     console.log("server running")
 
-    if(process.env.NODE_ENV === 'production') job.start()
-})
+//     if(process.env.NODE_ENV === 'production') job.start()
+// })
+const PORT = process.env.PORT || 5000;
+
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        server.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+
+        if (process.env.NODE_ENV === "production") {
+            job.start();
+        }
+    } catch (error) {
+        console.error("Server startup failed:", error);
+        process.exit(1);
+    }
+};
+
+startServer();
 
