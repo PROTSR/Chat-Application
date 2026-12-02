@@ -33,7 +33,7 @@ const profilWithConversation = async (req, res) => {
                 $group: {
                     _id: {
                         $cond: [
-                            { $eq: ["senderId", _id] },
+                            { $eq: ["$senderId", _id] },
                             "$receiverId",
                             "$senderId"
                         ]
@@ -42,7 +42,7 @@ const profilWithConversation = async (req, res) => {
                 }
             },
             {
-                $sort:{"$lastmessageAt":-1}
+                $sort:{lastmessageAt:-1}
             },
             {
                 $lookup: {
@@ -57,7 +57,7 @@ const profilWithConversation = async (req, res) => {
             },
             {
                 $replaceRoot: {
-                    $newRoot: {
+                    newRoot: {
                        $mergeObjects:['$user',{lastmessageAt:'$lastmessageAt'}]
                     }
                 }
