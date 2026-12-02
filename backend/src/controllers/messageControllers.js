@@ -20,25 +20,28 @@ const sideProfile = async (req, res) => {
 
 const profilWithConversation = async (req, res) => {
     try {
-        const { _id } = req.user
+        const _id = new mongoose.Types.ObjectId(req.user._id);
 
-        const data = Message.aggregate([
+        const data = await Message.aggregate([
             {
                 $match: {
-                    $or: [{ "$senderId": _id }, { "$receiverId": _id }]
+                    $or: [{ "senderId": _id }, { "receiverId": _id }]
                 }
             },
             {
                 $group: {
                     _id: {
                         $cond: [
-                            { $eq: ["$senderId", _id] },
+                            { $eq: ["senderId", _id] },
                             "$receiverId",
                             "$senderId"
                         ]
                     },
-                    lastmessageAt: { $max: createdAt }
+                    lastmessageAt: { $max: '$createdAt' }
                 }
+            },
+            {
+                $sort:{"$lastmessageAt":-1}
             },
             {
                 $lookup: {
@@ -49,9 +52,12 @@ const profilWithConversation = async (req, res) => {
                 }
             },
             {
+                $unwind:"$user"
+            },
+            {
                 $replaceRoot: {
                     $newRoot: {
-                        $first: "$user"
+                       $mergeObjects:['$user',{lastmessageAt:'$lastmessageAt'}]
                     }
                 }
             },
