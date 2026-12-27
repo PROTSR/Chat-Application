@@ -42,7 +42,7 @@ const profilWithConversation = async (req, res) => {
                 }
             },
             {
-                $sort:{lastmessageAt:-1}
+                $sort: { lastmessageAt: -1 }
             },
             {
                 $lookup: {
@@ -53,12 +53,12 @@ const profilWithConversation = async (req, res) => {
                 }
             },
             {
-                $unwind:"$user"
+                $unwind: "$user"
             },
             {
                 $replaceRoot: {
                     newRoot: {
-                       $mergeObjects:['$user',{lastmessageAt:'$lastmessageAt'}]
+                        $mergeObjects: ['$user', { lastmessageAt: '$lastmessageAt' }]
                     }
                 }
             },
@@ -112,11 +112,11 @@ const sendMessages = async (req, res) => {
                 return res.status(500).json({ message: "upload media is not configured" })
             }
             const url = await uploadChatMedia(req.file)
-            if (req.file.mimetpe.startsWith('image/')) return imageUrl = url
+            if (req.file.mimetype.startsWith('image/')) { imageUrl = url }
             else videoUrl = url
         }
 
-        const newMessage = await new Message({
+        const newMessage = new Message({
             senderId: loggedId,
             receiverId: receiver,
             text,

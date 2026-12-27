@@ -13,7 +13,6 @@ router.post("/", async (req, res) => {
             return;
         }
 
-        // clerk's verifier expects a Web Request with the raw body; express.raw gives a Buffer.
         const payload = Buffer.isBuffer(req.body) ? req.body.toString("utf8") : String(req.body);
         const request = new Request("http://internal/webhooks/clerk", {
             method: "POST",
@@ -21,7 +20,6 @@ router.post("/", async (req, res) => {
             body: payload,
         });
 
-        // throws if the signature is wrong or the body was tampered with; only then do we trust evt.
         const evt = await verifyWebhook(request, { signingSecret });
 
         if (evt.type === "user.created" || evt.type === "user.updated") {

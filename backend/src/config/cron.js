@@ -1,19 +1,36 @@
 const { CronJob } = require('cron')
-const http = require("node:http")
-const https = require("node:https")
 
-const job = new CronJob("*/14 * * * *", function () {
-  const base = process.env.FRONTEND_URL;
-  if (!base) return;
-  const url = new URL("/health", base).href;
-  const client = url.startsWith("https:") ? https : http;
+const job = new CronJob('*/14 * * * *', async () => {
+  const base = process.env.FRONTEND_URL
+  if (!base) {
+    console.warn('frontend url is missing')
+    return
+  }
+  let url
+  try {
+    url = new URL('health', base.endsWith('/') ? base : `${base}/`).href
 
-  client
-    .get(url, (res) => {
-      if (res.statusCode === 200) console.log("GET request sent successfully");
-      else console.log("GET request failed", res.statusCode);
-    })
-    .on("error", (e) => console.error("Error while sending request", e));
-});
+  } catch (error) {
+    console.error(`invalid frontend url ${error.message}`)
+  }
 
-module.exports=job
+  if (url.protocol !== 'http' && url.protocol !== 'https') {
+    console.log('unsupported protocol')
+  }
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(10_000) })
+    if (res.ok) {
+      console.log('Get resquest sent successfully')
+    } else {
+      console.log('failed get request')
+    }
+    await res.body?.cancel()
+  } catch (e) {
+    console.error(`error while sending request ${e}`)
+  }
+
+
+
+})
+
+module.exports = job
