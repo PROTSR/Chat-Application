@@ -3,7 +3,7 @@ import { formatMessageTime } from "../lib/utils";
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
 
-// John Doe -> JD
+
 export function getInitials(name) {
   return name
     .split(" ")
@@ -24,6 +24,7 @@ function mapUserToConversation({ user, messages, authUser, onlineUsers }) {
     role: String(message.senderId) === String(authUser?._id) ? "me" : "them",
     text: message.text || "",
     time: formatMessageTime(message.createdAt),
+    createdAt: message.createdAt,
     imageUrl: message.image,
     videoUrl: message.video,
   }));
@@ -54,7 +55,7 @@ export function useSelectedConversation() {
 
   const selectedUser = activeConversationId
     ? users.find((user) => user._id === activeConversationId) ||
-      conversations.find((user) => user._id === activeConversationId)
+    conversations.find((user) => user._id === activeConversationId)
     : null;
 
   const activeConversation = selectedUser

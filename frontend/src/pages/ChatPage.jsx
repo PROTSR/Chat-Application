@@ -29,7 +29,6 @@ function ChatPage() {
     getMessages(activeConversationId);
     subscribeToMessages(activeConversationId);
 
-    // cleanup
     return () => unsubscribeFromMessages();
   }, [getMessages, activeConversationId, subscribeToMessages, unsubscribeFromMessages]);
 
@@ -39,9 +38,8 @@ function ChatPage() {
         <ChatSidebar />
 
         <div
-          className={`flex-1 flex-col overflow-hidden ${
-            !isLargeScreen && !activeConversationId ? "hidden lg:flex" : "flex"
-          }`}
+          className={`flex-1 flex-col overflow-hidden ${!isLargeScreen && !activeConversationId ? "hidden lg:flex" : "flex"
+            }`}
         >
           <ChatHeader />
           <MessageList />
